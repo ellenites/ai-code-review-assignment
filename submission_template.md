@@ -186,17 +186,39 @@ Unknowns depend on:
 
 ## 1) Code Review Findings
 ### Critical bugs
-- 
+1. Incorrect divisor
+The function divides by len(values) instead of the number of valid (non-None) measurements.
+This produces an incorrect average whenever None values are present.
+2. Division by zero
+If values is empty, a ZeroDivisionError occurs.
+If all values are None, total is 0 but division still occurs.
+Unsafe type conversion
+float(v) can raise:
+TypeError for non-numeric types
+ValueError for non-numeric strings
 
 ### Edge cases & risks
-- 
+- Empty list ([])
+- List containing only None
+- Mixed numeric and non-numeric values
+- Strings that cannot be converted to float
+- Boolean values (True/False) unintentionally counted
+- Extremely large or small numeric values
 
 ### Code quality / design issues
-- 
+- Misleading variable name count
+- No validation or defensive checks
+- No documentation or type hints
+- Implicit assumptions about input cleanliness
+- Logic combines filtering, conversion, and aggregation without safeguards
 
 ## 2) Proposed Fixes / Improvements
 ### Summary of changes
-- 
+- Count only valid numeric measurements
+- Prevent division by zero
+- Safely handle type conversion
+- Improve clarity and robustness
+- Preserve original behavior intent
 
 ### Corrected code
 See `correct_task3.py`
@@ -205,19 +227,38 @@ See `correct_task3.py`
 
 ### Testing Considerations
 If you were to test this function, what areas or scenarios would you focus on, and why?
-
-
+1. All valid numeric values
+Confirms correct averaging
+2. Some None values
+Ensures correct filtering
+3. All None values
+Prevents division-by-zero errors
+4. Mixed invalid types
+Strings, objects, booleans
+5. Empty list
+Graceful handling
+6. Numeric strings
+"3.14", "10"
 ## 3) Explanation Review & Rewrite
 ### AI-generated explanation (original)
 > This function calculates the average of valid measurements by ignoring missing values (None) and averaging the remaining values. It safely handles mixed input types and ensures an accurate average
 
 ### Issues in original explanation
-- 
-
+- Factually incorrect divisor
+- Does not mention type conversion risks
+- Ignores empty and all-None cases
+- Overstates correctness
 ### Rewritten explanation
-- 
+> This function computes the average of valid measurements by summing values that are not None and can be safely converted to floats, then dividing by the number of valid measurements. It avoids runtime errors by handling empty inputs and invalid values gracefully.
 
 ## 4) Final Judgment
-- Decision: Approve / Request Changes / Reject
-- Justification:
-- Confidence & unknowns:
+1. Justification
+- Original implementation produces incorrect results
+- Unsafe for common real-world inputs
+- Explanation does not reflect actual behavior
+2. Confidence & Unknowns
+High confidence in the corrected implementation
+Unknowns depend on:
+- Whether invalid values should raise errors instead of being ignored
+- Whether booleans should be treated as valid numbers
+- Required precision and rounding behavior
